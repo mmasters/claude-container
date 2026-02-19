@@ -58,15 +58,7 @@ mounts.append(screenshots_mount)
 # Git config (read-only so container knows who you are)
 mounts.append(f'source={home}/.gitconfig,target=/home/node/.gitconfig,type=bind,readonly')
 
-# SSH agent socket (Docker Desktop built-in forwarding)
-mounts.append('source=/run/host-services/ssh-auth.sock,target=/tmp/ssh-agent.sock,type=bind')
-
 config['mounts'] = mounts
-
-# ── Environment ──────────────────────────────────────────────────────
-env = config.get('containerEnv', {})
-env['SSH_AUTH_SOCK'] = '/tmp/ssh-agent.sock'
-config['containerEnv'] = env
 
 with open('$instance_dir/devcontainer.json', 'w') as f:
     json.dump(config, f, indent=4)
