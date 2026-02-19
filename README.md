@@ -2,7 +2,7 @@
 
 Run Claude Code in Anthropic's official secure devcontainer — from the terminal, no VS Code required.
 
-Each project gets its own isolated container with a locked-down egress firewall. Containers shut down automatically when you exit Claude. GitHub access works across all instances via SSH agent forwarding.
+Each project gets its own isolated container with a locked-down egress firewall. Containers shut down automatically when you exit Claude.
 
 ## Prerequisites
 
@@ -10,7 +10,6 @@ Each project gets its own isolated container with a locked-down egress firewall.
 - **Node.js** — v18+ (for the devcontainer CLI)
 - **Git**
 - **python3**
-- **SSH key added to GitHub** — [docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
 
 ## Install
 
@@ -69,34 +68,6 @@ claude-dev-nuke
 When you exit Claude (via `/exit` or Ctrl+C), the container
 automatically shuts down and frees the port.
 
-## GitHub access
-
-All instances share your host's GitHub credentials via **SSH agent
-forwarding**. Your SSH keys never enter the container — they stay on
-your host machine, and the container talks to them through a socket.
-
-**Prerequisites:**
-
-1. You have an SSH key added to GitHub ([guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account))
-2. Your SSH agent is running with the key loaded
-
-```bash
-# Verify on your host
-ssh-add -l        # Should show your key
-ssh -T git@github.com  # Should say "Hi <user>!"
-```
-
-Inside the container, `git push`, `git pull`, `git clone` over SSH
-all work automatically. Your `~/.gitconfig` is also mounted read-only
-so git knows your name and email.
-
-**Note:** If you use HTTPS remotes instead of SSH, you'll need to
-switch them:
-
-```bash
-git remote set-url origin git@github.com:user/repo.git
-```
-
 ## Dev server access
 
 Your app runs inside the container. Access it from your host browser:
@@ -128,7 +99,6 @@ This wraps Anthropic's official devcontainer, which includes:
 - **Restricted sudo** — only the firewall script can run as root
 - **Container isolation** — each project is sandboxed from your host
 - **No host credential exposure** — `~/.claude` is never mounted; auth lives in isolated Docker volumes
-- **SSH agent forwarding** — SSH keys stay on host, only the agent socket is shared
 
 > **Note:** Anthropic recommends only using `--dangerously-skip-permissions`
 > with trusted repositories. The container prevents host damage but
@@ -180,10 +150,6 @@ Either `claude-dev-down` to stop everything, or use `-p 3001`.
 **DNS / network unreachable / can't connect to Anthropic**: The firewall
 is in a bad state. Run `claude-dev-nuke` then `claude-dev` for a
 completely fresh start.
-
-**Git push/pull fails**: Check `ssh-add -l` on your host. If no keys
-are listed, run `ssh-add` to load your key. macOS users may need
-`ssh-add --apple-use-keychain`.
 
 **Need to update Claude Code version**: Run `claude-dev-rebuild`.
 The template pulls `@latest` by default.
